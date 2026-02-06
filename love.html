@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Valentine's Day Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffafcc, #ff758f);
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+        }
+        
+        h1 {
+            color: #ff3366;
+            font-size: 3.5rem;
+            text-shadow: 3px 3px 0 #ffccd5;
+            margin-bottom: 10px;
+            animation: heartbeat 1.5s infinite;
+        }
+        
+        .subtitle {
+            color: #590d22;
+            font-size: 1.8rem;
+            margin-bottom: 40px;
+            text-shadow: 1px 1px 0 #ffccd5;
+        }
+        
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 500px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            border: 5px dashed #ff3366;
+            margin: 30px auto;
+            overflow: hidden;
+        }
+        
+        .moving-button {
+            position: absolute;
+            padding: 20px 40px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: not-allowed;
+            transition: all 0.3s;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            z-index: 20;
+        }
+        
+        #yesButton {
+            background: linear-gradient(45deg, #ff3366, #ff758f);
+            color: white;
+            left: 40%;
+            top: 40%;
+        }
+        
+        #noButton {
+            background: linear-gradient(45deg, #6a0572, #9d4edd);
+            color: white;
+            left: 50%;
+            top: 50%;
+        }
+        
+        .moving-button:hover {
+            transform: scale(1.05);
+        }
+        
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.8);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 30px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .instructions h2 {
+            color: #ff3366;
+            margin-bottom: 15px;
+        }
+        
+        .instructions p {
+            color: #590d22;
+            font-size: 1.2rem;
+            line-height: 1.6;
+        }
+        
+        .balloon {
+            position: absolute;
+            width: 60px;
+            height: 80px;
+            border-radius: 50%;
+            z-index: 1;
+            animation: float 15s infinite linear;
+        }
+        
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 2px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .balloon:nth-child(1) {
+            background: radial-gradient(circle at 30% 30%, #ff3366, #ff0033);
+            top: 10%;
+            left: 10%;
+            animation-delay: 0s;
+        }
+        
+        .balloon:nth-child(2) {
+            background: radial-gradient(circle at 30% 30%, #ffcc00, #ff9900);
+            top: 20%;
+            right: 15%;
+            animation-delay: 1s;
+        }
+        
+        .balloon:nth-child(3) {
+            background: radial-gradient(circle at 30% 30%, #00cc66, #00994d);
+            bottom: 30%;
+            left: 15%;
+            animation-delay: 2s;
+        }
+        
+        .balloon:nth-child(4) {
+            background: radial-gradient(circle at 30% 30%, #9d4edd, #6a0572);
+            bottom: 20%;
+            right: 20%;
+            animation-delay: 3s;
+        }
+        
+        .balloon:nth-child(5) {
+            background: radial-gradient(circle at 30% 30%, #00ccff, #0066cc);
+            top: 40%;
+            left: 5%;
+            animation-delay: 4s;
+        }
+        
+        .heart {
+            position: absolute;
+            color: #ff3366;
+            font-size: 30px;
+            animation: fall 10s infinite linear;
+            z-index: 1;
+        }
+        
+        .message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: linear-gradient(45deg, #ff3366, #ff758f);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            font-size: 2.5rem;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            z-index: 100;
+            transition: transform 0.5s;
+        }
+        
+        .message.show {
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+            50% {
+                transform: translateY(-40px) rotate(0deg);
+            }
+            75% {
+                transform: translateY(-20px) rotate(-5deg);
+            }
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes heartbeat {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        .footer {
+            color: #590d22;
+            font-size: 1.2rem;
+            margin-top: 30px;
+            text-shadow: 1px 1px 0 #ffccd5;
+        }
+    </style>
+</head>
+<body>
+    <!-- Balloons -->
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    <div class="balloon"></div>
+    
+    <!-- Falling Hearts -->
+    <div id="hearts-container"></div>
+    
+    <!-- Main Container -->
+    <div class="container">
+        <h1>❤️ Valentine's Day ❤️</h1>
+        <p class="subtitle">Catch the moving buttons if you can!</p>
+        
+        <div class="game-area" id="gameArea">
+            <button class="moving-button" id="yesButton">YES ❤️</button>
+            <button class="moving-button" id="noButton">NO 💔</button>
+        </div>
+        
+        <div class="instructions">
+            <h2>💝 How to Play 💝</h2>
+            <p>Try to click the buttons, but they're too shy! They'll keep moving away from your cursor. 
+               The "NO" button is especially nervous and moves faster. Can you catch them? 
+               If you manage to catch the "YES" button, you'll get a special Valentine's message!</p>
+        </div>
+        
+        <div class="footer">
+            Made with ❤️ for Valentine's Day | Buttons won't stay still!
+        </div>
+    </div>
+    
+    <!-- Hidden Message -->
+    <div class="message" id="valentineMessage">
+        Happy Valentine's Day!<br>
+        You caught me! ❤️<br>
+        <span style="font-size: 1.5rem;">Refresh the page to play again</span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const yesButton = document.getElementById('yesButton');
+            const noButton = document.getElementById('noButton');
+            const gameArea = document.getElementById('gameArea');
+            const valentineMessage = document.getElementById('valentineMessage');
+            
+            // Create falling hearts
+            function createHearts() {
+                const heartsContainer = document.getElementById('hearts-container');
+                const heartCount = 20;
+                
+                for (let i = 0; i < heartCount; i++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'heart';
+                    heart.innerHTML = '❤️';
+                    
+                    // Random position
+                    heart.style.left = Math.random() * 100 + 'vw';
+                    
+                    // Random animation delay and duration
+                    heart.style.animationDelay = Math.random() * 10 + 's';
+                    heart.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                    
+                    heartsContainer.appendChild(heart);
+                }
+            }
+            
+            // Initialize hearts
+            createHearts();
+            
+            // Game area dimensions
+            const gameWidth = gameArea.offsetWidth;
+            const gameHeight = gameArea.offsetHeight;
+            const buttonWidth = yesButton.offsetWidth;
+            const buttonHeight = yesButton.offsetHeight;
+            
+            // Function to move button randomly
+            function moveButton(button, speed) {
+                const maxX = gameWidth - buttonWidth;
+                const maxY = gameHeight - buttonHeight;
+                
+                // Generate new random position
+                const newX = Math.random() * maxX;
+                const newY = Math.random() * maxY;
+                
+                // Animate movement
+                button.style.transition = `left ${speed}s linear, top ${speed}s linear`;
+                button.style.left = newX + 'px';
+                button.style.top = newY + 'px';
+            }
+            
+            // Function to move button away from cursor
+            function moveButtonFromCursor(button, cursorX, cursorY, speed) {
+                const buttonRect = button.getBoundingClientRect();
+                const gameRect = gameArea.getBoundingClientRect();
+                
+                const buttonCenterX = buttonRect.left + buttonWidth/2 - gameRect.left;
+                const buttonCenterY = buttonRect.top + buttonHeight/2 - gameRect.top;
+                
+                // Calculate distance from cursor
+                const dx = buttonCenterX - cursorX;
+                const dy = buttonCenterY - cursorY;
+                
+                // Normalize direction
+                const distance = Math.sqrt(dx*dx + dy*dy);
+                const dirX = dx / distance;
+                const dirY = dy / distance;
+                
+                // Move in opposite direction
+                const moveDistance = 100;
+                let newX = buttonCenterX + dirX * moveDistance;
+                let newY = buttonCenterY + dirY * moveDistance;
+                
+                // Ensure within bounds
+                newX = Math.max(0, Math.min(newX, gameWidth - buttonWidth));
+                newY = Math.max(0, Math.min(newY, gameHeight - buttonHeight));
+                
+                // Apply movement
+                button.style.transition = `left ${speed}s ease-out, top ${speed}s ease-out`;
+                button.style.left = newX + 'px';
+                button.style.top = newY + 'px';
+            }
+            
+            // Initial random movement for buttons
+            moveButton(yesButton, 1);
+            moveButton(noButton, 0.8);
+            
+            // Set up interval for random movement
+            setInterval(() => {
+                moveButton(yesButton, 2);
+            }, 2000);
+            
+            setInterval(() => {
+                moveButton(noButton, 1.5);
+            }, 1500);
+            
+            // Mouse movement event for game area
+            gameArea.addEventListener('mousemove', (e) => {
+                const rect = gameArea.getBoundingClientRect();
+                const cursorX = e.clientX - rect.left;
+                const cursorY = e.clientY - rect.top;
+                
+                // Check if cursor is near buttons
+                const yesRect = yesButton.getBoundingClientRect();
+                const noRect = noButton.getBoundingClientRect();
+                
+                const yesCenterX = yesRect.left + buttonWidth/2 - rect.left;
+                const yesCenterY = yesRect.top + buttonHeight/2 - rect.top;
+                const noCenterX = noRect.left + buttonWidth/2 - rect.left;
+                const noCenterY = noRect.top + buttonHeight/2 - rect.top;
+                
+                // Calculate distances
+                const distToYes = Math.sqrt(
+                    Math.pow(cursorX - yesCenterX, 2) + 
+                    Math.pow(cursorY - yesCenterY, 2)
+                );
+                
+                const distToNo = Math.sqrt(
+                    Math.pow(cursorX - noCenterX, 2) + 
+                    Math.pow(cursorY - noCenterY, 2)
+                );
+                
+                // Move buttons if cursor is close
+                const runDistance = 100;
+                
+                if (distToYes < runDistance) {
+                    moveButtonFromCursor(yesButton, cursorX, cursorY, 0.3);
+                }
+                
+                if (distToNo < runDistance) {
+                    moveButtonFromCursor(noButton, cursorX, cursorY, 0.2);
+                }
+            });
+            
+            // Click event for YES button (hard to catch!)
+            let catchCount = 0;
+            yesButton.addEventListener('click', () => {
+                catchCount++;
+                if (catchCount >= 3) { // Need to click 3 times to "catch" it
+                    valentineMessage.classList.add('show');
+                    
+                    // Stop button movements
+                    yesButton.style.transition = 'none';
+                    yesButton.style.left = '50%';
+                    yesButton.style.top = '50%';
+                    yesButton.style.transform = 'translate(-50%, -50%)';
+                    
+                    // Make button clickable and change text
+                    yesButton.innerHTML = "CAUGHT! ❤️";
+                    yesButton.style.cursor = 'default';
+                    yesButton.style.background = 'linear-gradient(45deg, #00cc66, #00994d)';
+                    
+                    // Remove event listeners to stop movement
+                    yesButton.onclick = null;
+                } else {
+                    // Move button away after partial catch
+                    moveButton(yesButton, 0.1);
+                }
+            });
+            
+            // Make NO button even harder to interact with
+            noButton.addEventListener('mouseover', () => {
+                moveButtonFromCursor(
+                    noButton, 
+                    Math.random() * gameWidth, 
+                    Math.random() * gameHeight, 
+                    0.1
+                );
+            });
+            
+            // Prevent context menu on buttons
+            yesButton.addEventListener('contextmenu', (e) => e.preventDefault());
+            noButton.addEventListener('contextmenu', (e) => e.preventDefault());
+            
+            // Add some random movement on page visibility change
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    moveButton(yesButton, 0.5);
+                    moveButton(noButton, 0.5);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
